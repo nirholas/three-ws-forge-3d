@@ -189,6 +189,10 @@ The bot records the provider's own cost whenever a response carries it, and stop
 - **Request parser:** 100% intent and argument accuracy on 251 labelled messages (dev 101, holdout 60,
   blind 90). The blind set was used to fix the parser after its first run (91.1%), so it no longer measures
   unseen text.
+- **Live style eval** (2026-12-19, Grok Imagine references, local TripoSR, `grok-4.3` grading): 23/30 rows
+  pass on 5 subjects x 6 styles, $2.23. Clay, low-poly and statue passed 5/5, toy 4/5, realistic and plush 2/5:
+  a single-image mesh loses plush texture and fine relief, and a wire toy car became a blob. Mesh median 59 s a
+  model. Details in [`docs/BUILD-NOTES.md`](docs/BUILD-NOTES.md#live-style-eval-2026-12-19).
 
 ## Privacy and safety
 

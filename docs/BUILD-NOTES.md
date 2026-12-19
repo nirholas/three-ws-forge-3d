@@ -91,7 +91,14 @@ ruff check .
 mypy forge_bot sim scripts eval
 ```
 
-TEST_RESULTS
+Results on 2026-12-19 (at a5f91cf, Python 3.12, a fresh `pip install -e '.[dev]'`):
+
+| Check | Result |
+|---|---|
+| `pytest -q` | 170 passed in 718 s (8 vCPUs shared with other builds, load average near 90) |
+| `ruff check .` | all checks passed |
+| `mypy forge_bot sim scripts eval` | no issues in 46 source files |
+| `pip-audit --skip-editable` | no known vulnerabilities |
 
 Everything X and three.ws in the suite is a local stand-in (the X Chat simulator with real chatxdk
 crypto on both ends, a three.ws stand-in). The live eval below is the only run against a live
@@ -112,7 +119,32 @@ X media upload and download, typing indicators, keys and accept are not on X's p
 counts as a $0.015 interaction, add ~$0.10. The bot records the provider's own cost
 (`usage.cost_in_usd_ticks`) whenever a response carries it.
 
-LIVE_EVAL
+## Live style eval (2026-12-19)
+
+`python eval/run_eval.py --mode live --budget 15 --backend-url http://127.0.0.1:8090 --only dog-puppy,car-wire-toy,teapot,sneakers,drawing-rhino`:
+five licensed subjects (an animal, three objects, a child's drawing) x six styles = 30 rows. Grok Imagine
+(`grok-imagine-image-2.0`) makes the styled reference image, the local TripoSR worker makes the mesh on CPU,
+the turntable and STL checks run, and `grok-4.3` vision grades identity and style (1-5) against the photo. A row
+passes when the mesh, loop, print and framing checks pass and both grades are at least 3.
+
+**23/30 rows pass. Measured spend: $2.23** ($0.073-0.075 a row, provider-reported).
+
+| Style | real | toy | clay | lowpoly | statue | plush |
+|---|---|---|---|---|---|---|
+| Pass | 2/5 | 4/5 | 5/5 | 5/5 | 5/5 | 2/5 |
+
+The seven failures:
+
+- **Style graded 1-2 (4 rows):** plush on the wire toy car, the teapot and the rhino drawing, and real on the
+  sneakers. The reference image has the style; the reconstructed mesh loses fabric texture and fine relief, and
+  the sneakers came back with color bleeding.
+- **Thin wire structure (1 row):** the wire toy car as real became a blob (identity 1, mesh check failed). A
+  single-image reconstruction does not recover open wireframes.
+- **Turntable loop check (2 rows):** the puppy as real and as toy (identity 4, style 3-4).
+
+Time per row on a 4-vCPU VM: mesh median 59 s (54-237 s), turntable median 29 s. The run was done in two parts:
+14 rows ran 10:44-11:37 UTC, the other 16 failed when the worker stopped in a machine restart and were re-run at
+16:10 UTC with `--retry-errors`, reusing the reference images already paid for.
 
 ## Reviews
 
