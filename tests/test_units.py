@@ -369,7 +369,7 @@ def test_xai_maps_moderation_and_costs():
             client.image("a teapot")
         assert err.value.retryable
         video, vcost = client.video("dance", b"\xff\xd8\xff" + b"0" * 100, 6)
-        assert video[4:8] == b"ftyp" and vcost.usd == pytest.approx(0.12)
+        assert video[4:8] == b"ftyp" and vcost.usd == pytest.approx(0.19)
         sim.block_video = True
         with pytest.raises(xai_mod.Blocked):
             client.video("dance", b"\xff\xd8\xff" + b"0" * 100, 6)

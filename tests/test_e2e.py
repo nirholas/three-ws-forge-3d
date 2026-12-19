@@ -67,7 +67,7 @@ def test_photo_to_model_full_flow(world):
     assert world.store.usage(ALICE) == 1
     # Spend ledger has actual costs from usage.cost_in_usd_ticks.
     items = {r["item"]: r["usd"] for r in world.store.spend_breakdown()}
-    assert items["imagine_image"] == pytest.approx(0.05)
+    assert items["imagine_image"] == pytest.approx(0.07)
     assert "triage" in items
     # Delivered video and still are deleted at once; source, reference and GLB stay for follow-ups.
     assets = world.store.assets(ALICE)
@@ -207,11 +207,26 @@ def test_daily_quota(make_world):
 def test_spend_cap_sold_out_and_alerts(make_world):
     world = make_world(DAILY_SPEND_CAP_USD="0.09", PRICE_X_SEND_USD="0", PRICE_X_EVENT_USD="0")
     alice = world.user()
-    make_model(world, alice)  # ~0.05 image + triage
+    make_model(world, alice)  # ~0.07 image + triage
     assert any("50%" in a for a in world.alerts)
     alice.send_photo(scenario_photo("animal"), caption="toy")
     world.step()
     assert alice.wait_for(lambda g: any("sold out" in r.text for r in g))
+
+
+def test_spend_cap_holds_with_default_estimates(make_world):
+    """Live run, 2026-12-19: with the old $0.05 image estimate a $0.13 cap admitted a second photo model
+    after the first cost $0.073 (an edit is $0.07), and the day ended at $0.146. The default estimate must
+    cover the real price so the cap holds."""
+    world = make_world(DAILY_SPEND_CAP_USD="0.13", PRICE_X_SEND_USD="0", PRICE_X_EVENT_USD="0")
+    assert world.settings.price_image_usd >= 0.07
+    alice, bob = world.user(), world.user(BOB, "bob")
+    make_model(world, alice)
+    bob.send_photo(scenario_photo("animal"), caption="toy")
+    world.step()
+    assert bob.wait_for(lambda g: any("sold out" in r.text for r in g))
+    assert world.xai_sim.count("/v1/images/edits") == 1
+    assert world.store.spent() <= world.settings.daily_spend_cap_usd
 
 
 def test_restart_mid_job_never_generates_twice(world):
