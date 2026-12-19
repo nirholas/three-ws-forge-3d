@@ -348,6 +348,18 @@ def test_chatxdk_is_pinned():
     assert chat_xdk.__version__ == "0.8.4"
 
 
+# -- eval budget -------------------------------------------------------------------------------
+
+def test_eval_budget_stops_before_a_row_could_pass_it():
+    from eval.run_eval import ROW_ESTIMATE_USD, next_row_cost
+
+    assert next_row_cost([]) == ROW_ESTIMATE_USD >= 0.075  # a live row cost $0.074-0.075 on 2026-12-19
+    rows = [{"cost_usd": 0.0749}, {"cost_usd": 0.11}, {"cost_usd": 0.5, "reused_reference": True}, {"error": "x"}]
+    assert next_row_cost(rows) == 0.11
+    spent, budget = 0.075, 0.14
+    assert spent + next_row_cost(rows[:1]) > budget  # the old fixed $0.06 would have started a row and ended at $0.15
+
+
 # -- xAI client error mapping ----------------------------------------------------------------
 
 def test_xai_maps_moderation_and_costs():
