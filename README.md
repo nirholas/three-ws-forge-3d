@@ -1,6 +1,5 @@
 # Forge 3D for X Chat: Photo to 3D Model Bot (GLB, Turntable Video, Printable STL)
 
-[![CI](https://github.com/nirholas/three-ws-forge-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/nirholas/three-ws-forge-3d/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-%3E%3D3.10-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Docker Compose](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED?logo=docker&logoColor=white)](docs/DEPLOY.md)
