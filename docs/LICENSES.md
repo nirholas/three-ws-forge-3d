@@ -67,5 +67,5 @@ real people; people are only tested with synthetic solid-color stand-ins.
 ## Audit commands
 
 ```
-pip-audit -r <(pip freeze)          # see SECURITY-REVIEW.md for the latest run
+pip-audit -r <(pip freeze)          # CI runs pip-audit --skip-editable on pushes to main and on pull requests
 ```

@@ -18,7 +18,7 @@ Docker (for example an Oracle Cloud VM). Nothing here needs a GPU.
 On the VM (or wherever the secrets will live):
 
 ```bash
-git clone https://github.com/nirholas/xchat-forge && cd xchat-forge
+git clone https://github.com/nirholas/three-ws-forge-3d && cd three-ws-forge-3d
 python3 -m venv .venv && .venv/bin/pip install . && .venv/bin/pip install --no-deps PyOpenGL==3.1.9
 X_APP_BEARER='<app bearer>' .venv/bin/python scripts/provision_bot.py \
     --handle forge3dbot --name "Forge 3D" --env-file /etc/xchat-forge/bot.env
