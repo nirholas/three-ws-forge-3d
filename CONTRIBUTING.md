@@ -35,4 +35,4 @@ Open an issue with what you sent the bot (describe the photo instead of attachin
 back, the backend (`FORGE_3D_BACKEND`) and any relevant log lines. Remove tokens, key blobs and user ids first.
 For security problems, follow [SECURITY.md](SECURITY.md) instead.
 
-By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
+By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).

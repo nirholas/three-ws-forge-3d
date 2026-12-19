@@ -12,7 +12,7 @@ authors:
     name: nich
 repository-code: "https://github.com/nirholas/three-ws-forge-3d"
 url: "https://github.com/nirholas/three-ws-forge-3d"
-license: MIT
+license: Apache-2.0
 version: "0.1.0"
 date-released: "2026-12-19"
 keywords:

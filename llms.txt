@@ -1,6 +1,6 @@
 # Forge 3D for X Chat
 
-> Open-source Python bot for X Chat (X's end-to-end encrypted messaging): DM it a photo, a description or a link to a public X post with a photo, and it replies with a real 3D model as a GLB file, a turntable video and still rendered from the mesh, and on request a watertight printable STL on a base. Grok vision runs the safety triage, Grok Imagine makes a clean "3D-ready" reference image in the chosen style, and a pluggable image-to-3D backend (self-hosted TripoSR on CPU, TRELLIS on fal.ai, Meshy or three.ws Forge) builds the mesh. Runs on one VM with Docker Compose and no GPU. MIT license. Independent; not run or endorsed by X or xAI.
+> Open-source Python bot for X Chat (X's end-to-end encrypted messaging): DM it a photo, a description or a link to a public X post with a photo, and it replies with a real 3D model as a GLB file, a turntable video and still rendered from the mesh, and on request a watertight printable STL on a base. Grok vision runs the safety triage, Grok Imagine makes a clean "3D-ready" reference image in the chosen style, and a pluggable image-to-3D backend (self-hosted TripoSR on CPU, TRELLIS on fal.ai, Meshy or three.ws Forge) builds the mesh. Runs on one VM with Docker Compose and no GPU. Apache-2.0 license. Independent; not run or endorsed by X or xAI.
 
 Key facts:
 - Language: Python 3.10+ (CI on 3.12); package name `xchat-forge`, entry point `python -m forge_bot.main`

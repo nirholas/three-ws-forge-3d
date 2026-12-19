@@ -1,7 +1,7 @@
 # Forge 3D for X Chat: Photo to 3D Model Bot (GLB, Turntable Video, Printable STL)
 
 [![CI](https://github.com/nirholas/three-ws-forge-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/nirholas/three-ws-forge-3d/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-%3E%3D3.10-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Docker Compose](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED?logo=docker&logoColor=white)](docs/DEPLOY.md)
 [![No GPU needed](https://img.shields.io/badge/GPU-not%20required-555)](docs/DEPLOY.md)
@@ -258,9 +258,9 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To
 
 ## License and credits
 
-[MIT](LICENSE), Copyright (c) 2026 nirholas ([@nirholas](https://github.com/nirholas)). Portions of
+[Apache-2.0](LICENSE), Copyright (c) 2026 nirholas ([@nirholas](https://github.com/nirholas)). Portions of
 `forge_bot/xchat/` derive from `xdevplatform/xchat-agent-skeleton` and follow `xdevplatform/xchat-grokbot-helper`,
-both MIT, Copyright (c) 2026 X Corp.; their notice is kept in `LICENSE`. The vendored
+both MIT, Copyright (c) 2026 X Corp.; their MIT notice is kept in [`NOTICE`](NOTICE). The vendored
 `@google/model-viewer` bundle is Apache-2.0 (`forge_bot/web/LICENSE.model-viewer`). See
 [`docs/LICENSES.md`](docs/LICENSES.md) for every dependency and model.
 
