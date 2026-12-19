@@ -99,6 +99,37 @@ def test_photo_to_model_full_flow(world):
     assert world.xai_sim.count("/v1/images/edits") == 2
 
 
+def _tiny_mp4(tmp_path, w: int, h: int, seconds: float) -> bytes:
+    import subprocess
+
+    out = tmp_path / "clip.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=gray:s={w}x{h}:d={seconds}:r=12",
+                    "-pix_fmt", "yuv420p", str(out)], check=True)
+    return out.read_bytes()
+
+
+def test_animation_reports_the_videos_own_size_and_length(world, tmp_path):
+    """Imagine doesn't keep the reference's size (live: an 832x1248 reference gave a 768x1168 clip), so the
+    attachment's dimensions and duration come from the video file, not the reference or VIDEO_SECONDS."""
+    world.xai_sim.video = _tiny_mp4(tmp_path, 96, 160, 1.5)
+    alice = world.user()
+    make_model(world, alice)
+    alice.send_text("dance")
+    world.step()
+    anim = alice.wait_for(lambda g: any(r.text == "Here it is, moving." for r in g))
+    video = next(m for r in anim for m in r.media if m["kind"] == "video")
+    assert (video["width"], video["height"], video["duration_ms"]) == (96, 160, 1500)
+
+
+def test_video_info_rejects_non_video(tmp_path):
+    from forge_bot import media
+
+    junk = tmp_path / "junk.mp4"
+    junk.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64)
+    assert media.video_info(str(junk)) is None
+    assert media.video_info(str(tmp_path / "missing.mp4")) is None
+
+
 def test_text_description_with_style_in_text(world):
     alice = world.user()
     alice.send_text("hi")
