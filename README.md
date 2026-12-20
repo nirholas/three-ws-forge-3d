@@ -88,7 +88,9 @@ flowchart LR
 3. **Reference image.** Grok Imagine redraws the subject in a "3D-ready" framing (one subject, three-quarter
    view, plain background) and applies the chosen style. Consistent framing is what makes image-to-3D output clean.
 4. **3D.** The configured backend turns the reference image into a GLB. Jobs are durable with checkpoints, so a
-   restart never pays twice.
+   restart never pays twice. Single-image models often come out leaning (a mug tipped about 25 degrees), so the
+   bot stands each model on its base (`forge_bot/render/upright.py`); models that already stand well are left
+   as they are, and the rotation is added as a root node, so the mesh itself is untouched.
 5. **Render.** The turntable and still are rendered from the real mesh with pyrender on OSMesa (CPU) and encoded
    with FFmpeg. A rendered mesh can't warp, loops exactly, and matches the delivered file.
 6. **Deliver.** The still and turntable go in one encrypted message; the GLB goes as a file attachment in its own
