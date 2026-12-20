@@ -12,6 +12,7 @@ Scenario control, so tests and the demo are deterministic:
   (scenario_photo()) selects that scenario. Solid colors survive the bot's JPEG re-encode intact;
   a real photo is never solid, so its average color can't pick a refusal by accident (a grey museum
   cup used to come out as "nude").
+* Photo + caption (one call): the caption block is answered like a text check of the caption.
 * Text: keywords in the delimited description pick the answer.
 * Images: returns `reference_image` (a real photo by default) as b64_json.
 * Video: pending once, then done with a URL served by this server.
@@ -180,6 +181,11 @@ class XaiSim:
                     if images:
                         b64 = images[0]["image_url"]["url"].split(",", 1)[1]
                         answer = _closest_scenario(base64.b64decode(b64))
+                        schema = ((body.get("response_format") or {}).get("json_schema") or {}).get("schema") or {}
+                        if "caption" in (schema.get("properties") or {}):
+                            text = next(c["text"] for c in content if c.get("type") == "text")
+                            said = _text_answer(text.split("<<<", 1)[-1])
+                            answer["caption"] = {k: v for k, v in said.items() if k != "makeable"}
                     else:
                         text = next(c["text"] for c in content if c.get("type") == "text")
                         answer = _text_answer(text)
