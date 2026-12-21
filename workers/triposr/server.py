@@ -36,7 +36,7 @@ from PIL import Image  # noqa: E402
 
 sys.path.insert(0, str(HERE))
 from orient import GLTF_FROM_TRIPOSR, srgb_to_linear_u8  # noqa: E402
-from project import project_reference  # noqa: E402
+from project import project_reference, without_ghosts  # noqa: E402
 
 logger = logging.getLogger("triposr_worker")
 
@@ -112,7 +112,7 @@ class Worker:
         image.thumbnail((1024, 1024))
         alpha = np.asarray(image)[..., 3]
         if alpha.min() > 250:  # opaque: cut the subject out
-            image = self._rembg.remove(image, session=self._rembg_session)
+            image = without_ghosts(self._rembg.remove(image, session=self._rembg_session))
         image = resize_foreground(image, self.foreground_ratio)
         arr = np.asarray(image).astype(np.float32) / 255.0
         rgb = arr[:, :, :3] * arr[:, :, 3:4] + (1 - arr[:, :, 3:4]) * 0.5

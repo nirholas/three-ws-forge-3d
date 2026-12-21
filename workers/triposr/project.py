@@ -39,6 +39,12 @@ PALETTE_SHARE = 0.005  # a color must cover this much of the subject to be one o
 PALETTE_SOFTNESS = 0.03  # sRGB distance over which equally near blends average, so gradients stay smooth
 NORMAL_STEPS = 6
 MAX_DRIFT = 0.15
+SCALES = (0.7, 1.7)  # the picture's size over the mesh's: 1.0 to 1.45 seen
+MAX_STRETCH = 1.2  # width scale against height scale
+MAX_SHIFT = 0.15
+GHOST_SOLID = 0.8  # alpha
+GHOST_MIN_SOLID = 0.6  # a subject less solid than this is an open frame (0.44): its faint parts are its wires
+GHOST_REACH = 0.008  # of the image's longer side: the soft rim fur and thin parts keep
 GRAIN_BLUR_PX = 5.0  # raster pixels: about the same reach as CALM_STEPS
 GRAIN = 0.6
 GRAIN_LIMIT = 1.5
@@ -58,6 +64,21 @@ def _colored(colors: np.ndarray) -> trimesh.visual.TextureVisuals:
 
 def linear_to_srgb(c: np.ndarray) -> np.ndarray:
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - 0.055)
+
+
+def without_ghosts(cutout: Image.Image) -> Image.Image:
+    """The cutout without the see-through leftovers of a shadow or plinth, which TripoSR builds as a loose slab:
+    anything faint goes unless it is right next to something solid."""
+    from scipy.ndimage import distance_transform_edt
+
+    alpha = np.asarray(cutout.getchannel("A"))
+    solid = alpha > GHOST_SOLID * 255
+    if solid.sum() < max(1.0, GHOST_MIN_SOLID * (alpha > 12).sum()):
+        return cutout
+    near = distance_transform_edt(~solid) <= max(2.0, GHOST_REACH * max(cutout.size))
+    out = cutout.copy()
+    out.putalpha(Image.fromarray(np.where(near, alpha, 0).astype(np.uint8)))
+    return out
 
 
 def camera_uv(vertices: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -112,7 +133,13 @@ def fit_outline(mask: np.ndarray, outline: np.ndarray) -> tuple[np.ndarray, floa
     yy, xx = np.mgrid[0:n:3, 0:n:3]
     uv = (np.c_[xx.ravel(), yy.ravel()] + 0.5) / n
     inside = outline[yy.ravel(), xx.ravel()]
-    fit = np.array([1.0, 1.0, 0.0, 0.0])
+    if not inside.any() or not mask.any():
+        return np.array([1.0, 1.0, 0.0, 0.0]), 0.0
+    # TripoSR gets the shape right but not always the size (up to a third too small), so start from the areas.
+    size = float(np.clip(np.sqrt(mask.mean() / outline.mean()), *SCALES))
+    middle = (np.argwhere(mask).mean(axis=0)[::-1] + 0.5) / n - 0.5
+    own = (np.argwhere(outline).mean(axis=0)[::-1] + 0.5) / n - 0.5
+    fit = np.array([size, size, *np.clip(middle - size * own, -MAX_SHIFT, MAX_SHIFT)])
     best = _iou(mask, uv, inside, fit)
     for step in (0.03, 0.015, 0.007, 0.003):
         for _ in range(12):
@@ -120,7 +147,9 @@ def fit_outline(mask: np.ndarray, outline: np.ndarray) -> tuple[np.ndarray, floa
             for delta in ([1, 1, 0, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]):
                 for sign in (step, -step):
                     trial = fit + sign * np.array(delta, dtype=float)
-                    if not (0.85 <= trial[:2].min() and trial[:2].max() <= 1.2 and np.abs(trial[2:]).max() <= 0.08):
+                    if not (SCALES[0] <= trial[:2].min() and trial[:2].max() <= SCALES[1]
+                            and trial[:2].max() <= MAX_STRETCH * trial[:2].min()
+                            and np.abs(trial[2:]).max() <= MAX_SHIFT):
                         continue
                     score = _iou(mask, uv, inside, trial)
                     if score > best:
@@ -220,12 +249,16 @@ def _resize(channel: np.ndarray, size: int) -> np.ndarray:
     return np.asarray(im)
 
 
+def _linear_u8(srgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+    return np.c_[np.clip(srgb_to_linear(srgb) * 255 + 0.5, 0, 255), alpha].astype(np.uint8)
+
+
 def project_reference(mesh: trimesh.Trimesh, reference: Image.Image) -> tuple[trimesh.Scene, dict]:
     """The mesh with `reference` (the RGBA cutout TripoSR was given) on the surfaces it shows.
 
     `mesh` is in glTF orientation (orient.py) with linear vertex colors. Returns the scene to export and
     {"projected": share of the faces textured, "overlap": IoU}. "projected" is 0 when the image does not
-    fit the mesh; the scene then holds the mesh as it was."""
+    fit the mesh; the scene then holds the mesh with its own colors, calmed."""
     from scipy.ndimage import distance_transform_edt, maximum_filter, minimum_filter
 
     if mesh.visual.kind != "vertex":
@@ -244,6 +277,9 @@ def project_reference(mesh: trimesh.Trimesh, reference: Image.Image) -> tuple[tr
     subject_colors = palette(pixels)
     raw = linear_to_srgb(own[:, :3] / 255.0)
     calm = calm_colors(raw, mesh.edges_unique, subject_colors)
+    # When the picture does not fit, TripoSR's colors are all there is: at least without the blotches.
+    plain = trimesh.Scene(trimesh.Trimesh(vertices=vertices, faces=faces, vertex_normals=normals,
+                                          visual=_colored(_linear_u8(calm, own[:, 3])), process=False))
     uv, depth = camera_uv(vertices)
     to_camera = np.array([0.0, 0.0, CAMERA_DISTANCE]) - vertices
     to_camera /= np.linalg.norm(to_camera, axis=1, keepdims=True)
@@ -297,7 +333,7 @@ def project_reference(mesh: trimesh.Trimesh, reference: Image.Image) -> tuple[tr
     if not front.any():
         return plain, {"projected": 0.0, "overlap": round(overlap, 3)}
 
-    rest_colors = np.c_[np.clip(srgb_to_linear(calm) * 255 + 0.5, 0, 255), own[:, 3]].astype(np.uint8)
+    rest_colors = _linear_u8(calm, own[:, 3])
 
     def part(pick: np.ndarray, textured: bool) -> trimesh.Trimesh:
         used, inverse = np.unique(faces[pick], return_inverse=True)

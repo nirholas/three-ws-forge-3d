@@ -148,13 +148,36 @@ def test_a_slightly_small_mesh_is_fitted():
     assert info["projected"] > 0.2 and info["overlap"] > 0.95
 
 
+@pytest.mark.parametrize("size", [0.75, 1.0, 1.45])
+def test_a_mesh_of_another_size_is_fitted(size):
+    # TripoSR built two sneakers a third too small; the fit stopped at 20% and they kept their blurry colors.
+    _, info = project.project_reference(_ball(0.25), _picture(_ball(0.25), shrink=size))
+    assert info["projected"] > 0.2 and info["overlap"] > 0.95
+
+
+def test_a_faint_shadow_is_cut_away_and_a_wire_frame_is_kept():
+    # Background removal leaves a see-through shadow or plinth, which TripoSR built as a loose slab.
+    alpha = np.zeros((400, 400), dtype=np.uint8)
+    alpha[100:250, 100:300] = 255
+    alpha[250:253, 100:300] = 120  # the soft rim stays
+    alpha[270:330, 60:340] = 60
+    cutout = Image.merge("RGBA", [Image.new("L", (400, 400), 128)] * 3 + [Image.fromarray(alpha)])
+    out = np.asarray(project.without_ghosts(cutout).getchannel("A"))
+    assert not out[262:].any() and (out[100:253] == alpha[100:253]).all()
+    wires = np.where(np.indices((400, 400)).sum(axis=0) % 20 < 6, 140, 0).astype(np.uint8)
+    wires[180:220, 180:220] = 255
+    frame = Image.merge("RGBA", [Image.new("L", (400, 400), 128)] * 3 + [Image.fromarray(wires)])
+    assert (np.asarray(project.without_ghosts(frame).getchannel("A")) == wires).all()
+
+
 def test_a_picture_that_does_not_fit_is_not_painted_on():
     ball = _ball()
     bar = np.zeros((600, 600, 4), dtype=np.uint8)
     bar[280:320, 50:550] = (200, 30, 30, 255)
     scene, info = project.project_reference(ball, Image.fromarray(bar))
     assert info["projected"] == 0.0 and info["overlap"] < project.MIN_OVERLAP
-    assert len(scene.geometry) == 1
+    (mesh,) = scene.geometry.values()
+    assert (_colors(mesh)[:, 0] > 100).all()  # TripoSR's gray became the subject's one color, red
 
 
 def test_a_front_part_does_not_paint_what_is_behind_it():
