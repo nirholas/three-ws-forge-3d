@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from forge_bot import copy
+from forge_bot import copy, styles
 from forge_bot.intent import evaluate, rules
 from forge_bot.intent.schema import Intent, validate
 from tests.conftest import ALICE
@@ -94,7 +94,7 @@ def test_a_named_style_restyles_the_last_model(world):
     assert any(r.text.startswith("On it.") for r in got)
     assert len(_forge_jobs(world)) == before + 1
     edits = [b for p, b in world.xai_sim.calls if p == "/v1/images/edits"]
-    assert "clay sculpture" in edits[-1]["prompt"]
+    assert styles.BY_ID["clay"].look in edits[-1]["prompt"]
 
 
 @pytest.mark.render
