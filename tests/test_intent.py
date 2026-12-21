@@ -104,7 +104,7 @@ def test_a_named_style_restyles_the_last_model(world):
     ("make it bigger", copy.NOT_YET["iterate"]),
     ("make it bigger", copy.PRINT_SIZE),
     ("can u make it a bit smaller pls", copy.PRINT_SIZE),
-    ("thx!!", copy.WELCOME_WITH_MODEL),
+    ("thx!!", copy.THANKS_REPLY_WITH_MODEL),
 ])
 def test_requests_this_bot_does_not_do_are_answered_not_generated(world, text, needle):
     alice = world.user()
@@ -189,7 +189,7 @@ def test_a_thank_you_is_answered_as_one(world, text):
     alice = world.user()
     alice.send_text(text)
     world.step()
-    assert alice.wait_for(lambda g: any(r.text == copy.WELCOME for r in g))
+    assert alice.wait_for(lambda g: any(r.text == copy.THANKS_REPLY for r in g))
     assert not world.xai_sim.calls
 
 

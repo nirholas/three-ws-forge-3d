@@ -263,10 +263,18 @@ The bot records the provider's own cost whenever a response carries it, and stop
 - **Request parser:** 100% intent and argument accuracy on 251 labelled messages (dev 101, holdout 60,
   blind 90). The blind set was used to fix the parser after its first run (91.1%), so it no longer measures
   unseen text.
-- **Live style eval** (2026-12-19, Grok Imagine references, local TripoSR, `grok-4.3` grading): 23/30 rows
-  pass on 5 subjects x 6 styles, $2.23. Clay, low-poly and statue passed 5/5, toy 4/5, realistic and plush 2/5:
-  a single-image mesh loses plush texture and fine relief, and a wire toy car became a blob. Mesh median 59 s a
-  model. Details in [`docs/BUILD-NOTES.md`](docs/BUILD-NOTES.md#live-style-eval-2026-12-19).
+- **Live style eval** (Grok Imagine references, local TripoSR, `grok-4.3` grading, 5 subjects x 6 styles):
+
+  | Date | Pass | Realistic | Toy | Clay | Low-poly | Statue | Plush | xAI cost |
+  |---|---|---|---|---|---|---|---|---|
+  | 2026-12-19 | 23/30 | 2/5 | 4/5 | 5/5 | 5/5 | 5/5 | 2/5 | $2.23 |
+  | 2026-12-21, before the fixes | 22/30 | 3/5 | 4/5 | 5/5 | 3/5 | 5/5 | 2/5 | $2.23 |
+  | 2026-12-21, after | 27/30 | 4/5 | 4/5 | 5/5 | 5/5 | 5/5 | 4/5 | $1.67 (some images reused) |
+
+  The model now keeps the reference image's own colors and texture on the side it shows. Still weak: sides the
+  picture doesn't show are plainer, open wire shapes in the realistic style come out lumpy (the bot warns first),
+  and a drawing made realistic loses the drawing's look. Causes and fixes in
+  [`docs/BUILD-NOTES.md`](docs/BUILD-NOTES.md#live-style-eval-second-round-2026-12-21).
 
 ## Privacy and safety
 

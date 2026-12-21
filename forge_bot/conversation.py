@@ -351,7 +351,7 @@ class Conversation:
             return False
         has_model = bool(self.store.assets(user["user_id"]))
         if _THANKS.match(lowered):
-            self.say(conv, copy.WELCOME_WITH_MODEL if has_model else copy.WELCOME)
+            self.say(conv, copy.THANKS_REPLY_WITH_MODEL if has_model else copy.THANKS_REPLY)
             return True
         intent = intent_rules.parse(text, images=0, has_model=has_model)
         name, args = intent.name, intent.args
