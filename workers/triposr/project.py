@@ -39,6 +39,9 @@ PALETTE_SHARE = 0.005  # a color must cover this much of the subject to be one o
 PALETTE_SOFTNESS = 0.03  # sRGB distance over which equally near blends average, so gradients stay smooth
 NORMAL_STEPS = 6
 MAX_DRIFT = 0.15
+GRAIN_BLUR_PX = 5.0  # raster pixels: about the same reach as CALM_STEPS
+GRAIN = 0.6
+GRAIN_LIMIT = 1.5
 
 
 def _matte(texture: Image.Image | None = None) -> trimesh.visual.material.PBRMaterial:
@@ -179,6 +182,20 @@ def calm_colors(srgb: np.ndarray, edges: np.ndarray, colors: np.ndarray) -> np.n
     return out
 
 
+def grain(raw: np.ndarray, edges: np.ndarray, shown: np.ndarray, trusted: np.ndarray) -> np.ndarray:
+    """TripoSR's fine light-and-dark variation, about half as strong as the picture's own at most:
+    without it fur came out flat, and at full strength the blotches came back on smooth things."""
+    from scipy.ndimage import gaussian_filter
+
+    gray = shown.mean(axis=2)
+    inside = gaussian_filter(trusted.astype(float), GRAIN_BLUR_PX)
+    level = gaussian_filter(np.where(trusted, gray, 0.0), GRAIN_BLUR_PX) / np.maximum(inside, 1e-6)
+    wanted = float(np.median(np.abs(gray - level)[trusted]))  # the median: outlines between colors don't count
+    fine = raw.mean(axis=1) - spread(raw.mean(axis=1)[:, None], edges, CALM_STEPS)[:, 0]
+    strength = min(GRAIN, GRAIN * wanted / max(float(np.median(np.abs(fine))), 1e-6))
+    return np.clip(fine * strength, -GRAIN_LIMIT * wanted, GRAIN_LIMIT * wanted)[:, None]
+
+
 def srgb_to_linear(c: np.ndarray) -> np.ndarray:
     return np.where(c <= 0.04045, c / 12.92, ((np.maximum(c, 0) + 0.055) / 1.055) ** 2.4)
 
@@ -225,7 +242,8 @@ def project_reference(mesh: trimesh.Trimesh, reference: Image.Image) -> tuple[tr
     if len(pixels) < 50:
         return plain, {"projected": 0.0, "overlap": 0.0}
     subject_colors = palette(pixels)
-    calm = calm_colors(linear_to_srgb(own[:, :3] / 255.0), mesh.edges_unique, subject_colors)
+    raw = linear_to_srgb(own[:, :3] / 255.0)
+    calm = calm_colors(raw, mesh.edges_unique, subject_colors)
     uv, depth = camera_uv(vertices)
     to_camera = np.array([0.0, 0.0, CAMERA_DISTANCE]) - vertices
     to_camera /= np.linalg.norm(to_camera, axis=1, keepdims=True)
@@ -263,8 +281,8 @@ def project_reference(mesh: trimesh.Trimesh, reference: Image.Image) -> tuple[tr
     if trusted.sum() > 200:
         shown = np.stack([_resize(image[..., i], RASTER) for i in range(3)], axis=-1)
         drift = np.clip((shown[trusted] - seen[trusted][:, :3]).mean(axis=0), -MAX_DRIFT, MAX_DRIFT)
-        calm = np.clip(calm + drift, 0.0, 1.0)
-        seen[..., :3] = np.clip(seen[..., :3] + drift, 0.0, 1.0)
+        calm = np.clip(calm + drift + grain(raw, mesh.edges_unique, shown, trusted), 0.0, 1.0)
+        _, seen = _rasterize(uv, depth, faces, np.c_[calm, facing], RASTER)
 
     base = _filled(seen[..., :3], outline)
     w = _resize(np.where(outline, weight, 0.0), TEXTURE)[..., None]

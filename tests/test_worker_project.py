@@ -91,6 +91,19 @@ def test_a_blend_of_two_subject_colors_is_not_forced_to_a_third():
     assert np.ptp(out, axis=1).max() < 0.05 and np.abs(out - gray).max() < 0.05
 
 
+def test_grain_is_never_stronger_than_the_pictures():
+    # Fur is mottled in the picture and keeps some of TripoSR's mottling; a smooth vinyl toy gets none of it.
+    ball = _ball()
+    rng = np.random.default_rng(0)
+    raw = np.repeat(0.5 + rng.normal(0, 0.2, (len(ball.vertices), 1)), 3, axis=1)
+    trusted = np.ones((project.RASTER, project.RASTER), dtype=bool)
+    smooth = np.full((project.RASTER, project.RASTER, 3), 0.5)
+    furry = smooth + rng.normal(0, 0.05, (project.RASTER, project.RASTER, 1))
+    assert np.abs(project.grain(raw, ball.edges_unique, smooth, trusted)).max() < 1e-6
+    fur = project.grain(raw, ball.edges_unique, furry, trusted)
+    assert 0.01 < fur.std() < 0.05 and np.abs(fur).max() < 0.06
+
+
 def test_the_texture_meets_the_vertex_colors_without_a_seam():
     ball = _ball()
     scene, _ = project.project_reference(ball, _picture(ball))
