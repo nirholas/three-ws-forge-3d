@@ -35,6 +35,11 @@ ABOUT = (
 
 ASK_STYLE = "Nice. Which style?"
 ASK_STYLE_TEXT = "Got it. Which style?"
+THIN_WARNING = (
+    "Heads up: thin or see-through shapes (wire, rods, stems) are hard to rebuild from one picture, and Realistic "
+    "often comes out as a blob. The other styles fill the gaps in and work much better."
+)
+THIN_PICKED = "Fair warning: {style} keeps the thin parts, so this one may come out lumpy or in pieces."
 ASK_CONSENT = "Quick check: is this you, or do you have their permission? (yes / no)"
 CONSENT_NO = "No problem, I'll skip this one. A pet, a toy or a drawing works great too."
 WORKING = "On it. Making your model now, this takes a few minutes."
