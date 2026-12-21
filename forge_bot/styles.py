@@ -20,6 +20,8 @@ class Style:
     shape: str = ""  # cues a mesh can keep: proportions, big forms, solid colors, thick seams
     restyled: bool = False  # the style changes the proportions; otherwise the photo's are kept
 
+    recolored: bool = False  # the style has its own color, so the photo's must not be asked for
+
     @property
     def fills_open_shapes(self) -> bool:
         """Wire, rods and open frames become thick solid forms, which one picture can be turned into 3D from."""
@@ -45,7 +47,8 @@ STYLES: tuple[Style, ...] = (
           "a simple palette.", restyled=True),
     Style("statue", "Statue", "a carved white marble statue standing on a simple round plinth",
           ("statue", "marble", "stone", "sculpture", "bust"),
-          "Everything is the same white stone, with the details carved as deep relief and no other colors."),
+          "Everything is the same plain white stone from top to bottom, eyes, hair and markings included, with the details "
+          "carved as deep relief and no other colors.", recolored=True),
     Style("plush", "Plush", "a stuffed plush toy sewn from soft fleece",
           ("plush", "plushie", "stuffed", "soft toy", "teddy"),
           "Puffy, overstuffed, pillow-like shapes with short thick rounded parts, made of fleece panels in solid colors. "
@@ -86,6 +89,7 @@ def find(text: str) -> Style | None:
 
 
 def photo_prompt(style: Style, is_person: bool) -> str:
+    colors = "" if style.recolored else "colors, "
     if is_person:
         subject = (
             "the person in this photo as a fully clothed, non-sexualized full-body figure in a neutral standing pose, "
@@ -94,12 +98,12 @@ def photo_prompt(style: Style, is_person: bool) -> str:
     elif style.restyled:
         subject = (
             "the main subject of this photo, keeping it clearly recognizable: the same kind of thing with the same "
-            "overall layout, colors, markings and distinctive details"
+            f"overall layout, {colors}markings and distinctive details"
         )
     else:
         subject = (
             "the main subject of this photo, keeping it clearly recognizable: the same shape, proportions, "
-            "colors and distinctive details"
+            f"{colors}and distinctive details"
         )
     return f"Recreate {subject}, as {style.look}. {_shape(style)} {FRAMING}"
 

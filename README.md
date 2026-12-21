@@ -87,13 +87,18 @@ flowchart LR
 1. **Receive.** The X Chat transport (chatxdk 0.8.4) reads the activity stream, accepts message requests from
    new people, keys the conversation, and decrypts each message with the bot's own keys.
 2. **Triage.** Text goes through a local filter and Grok text triage; photos are cleaned (EXIF stripped,
-   downscaled) and checked by Grok vision. Anything the check can't decide is refused.
+   downscaled) and checked by Grok vision. Anything the check can't decide is refused. The same check spots thin or
+   see-through things (wire, rods, stems), which one picture can't rebuild well, and the bot says so before you
+   pick a style.
 3. **Reference image.** Grok Imagine redraws the subject in a "3D-ready" framing (one subject, three-quarter
-   view, plain background) and applies the chosen style. Consistent framing is what makes image-to-3D output clean.
+   view, camera level with the subject, flat light, plain background) and applies the chosen style. Each style is
+   described by shapes a mesh can keep (puffy sewn panels for plush, clay rolls for clay), not only by its surface.
 4. **3D.** The configured backend turns the reference image into a GLB. Jobs are durable with checkpoints, so a
    restart never pays twice. Single-image models often come out leaning (a mug tipped about 25 degrees), so the
    bot stands each model on its base (`forge_bot/render/upright.py`); models that already stand well are left
-   as they are, and the rotation is added as a root node, so the mesh itself is untouched.
+   as they are, and the rotation is added as a root node, so the mesh itself is untouched. The self-hosted TripoSR
+   worker also paints the reference image back onto the side of the mesh it shows (`workers/triposr/project.py`),
+   because TripoSR's own colors are blurry.
 5. **Render.** The turntable and still are rendered from the real mesh with pyrender on OSMesa (CPU) and encoded
    with FFmpeg. A rendered mesh can't warp, loops exactly, and matches the delivered file.
 6. **Deliver.** The still and turntable go in one encrypted message; the GLB goes as a file attachment in its own

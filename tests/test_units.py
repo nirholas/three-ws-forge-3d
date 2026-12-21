@@ -136,6 +136,8 @@ def test_reference_prompts_suit_image_to_3d(style):
     for prompt in (styles.photo_prompt(style, False), styles.text_prompt(style, "a fox")):
         assert "no reflections, glare, shiny highlights" in prompt and "glossy" not in prompt
         assert "level with the middle of the" in prompt and "above eye level" not in prompt
+        # "Keep its colors" next to "white marble" gave a brown, furry dog on a marble plinth (2026-12-21).
+        assert not (style.recolored and "colors," in prompt)
         assert style.shape and style.shape in prompt  # every style says what shapes it is made of
 
 
