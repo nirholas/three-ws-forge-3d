@@ -31,10 +31,12 @@ class Style:
 STYLES: tuple[Style, ...] = (
     Style("real", "Realistic", "a realistic 3D model with true-to-life materials and colors",
           ("realistic", "real", "as is", "as-is", "normal", "photo", "photoreal"),
-          "Every part is solid and clearly separated from the next, with crisp edges between colors."),
+          "Every part is solid and clearly separated from the next, with crisp edges between colors. If the photo is a "
+          "drawing, the drawing's own colors, markings and proportions are kept."),
     Style("toy", "Toy", "a chunky designer vinyl toy",
           ("toy", "vinyl", "figure", "figurine", "collectible"),
-          "Simplified smooth rounded shapes, slightly oversized features, and a few flat solid colors with clean "
+          "Rounder and chunkier than the real thing, with oversized features, fine details turned into a few big simple "
+          "shapes, and a few flat solid colors with clean "
           "painted edges. Smooth satin plastic, with no fur, fabric or surface texture.", restyled=True),
     Style("clay", "Clay", "a stop-motion claymation figure made of modelling clay",
           ("clay", "claymation", "plasticine", "sculpt"),
@@ -45,7 +47,7 @@ STYLES: tuple[Style, ...] = (
           ("low-poly", "lowpoly", "low poly", "polygon", "game", "game asset"),
           "Built from a small number of large flat triangular facets with hard edges, each facet one solid color from "
           "a simple palette.", restyled=True),
-    Style("statue", "Statue", "a carved white marble statue standing on a simple round plinth",
+    Style("statue", "Statue", "a statue carved from one block of white marble",
           ("statue", "marble", "stone", "sculpture", "bust"),
           "Everything is the same plain white stone from top to bottom, eyes, hair and markings included, with the details "
           "carved as deep relief and no other colors.", recolored=True),
@@ -53,7 +55,8 @@ STYLES: tuple[Style, ...] = (
           ("plush", "plushie", "stuffed", "soft toy", "teddy"),
           "Puffy, overstuffed, pillow-like shapes with short thick rounded parts, made of fleece panels in solid colors. "
           "Thick raised seams with large contrasting stitches run along every panel edge, and details are "
-          "sewn-on felt patches. Nothing is hard, shiny or thin.", restyled=True),
+          "sewn-on felt patches. Parts that are hard in real life (soles, wheels, metal, glass, horns) are stuffed fleece "
+          "too. Nothing is hard, shiny or thin.", restyled=True),
 )
 
 BY_ID = {s.id: s for s in STYLES}
@@ -61,6 +64,8 @@ BY_ID = {s.id: s for s in STYLES}
 FRAMING = (
     "Show the whole subject, centered, from a three-quarter front view with the camera level with the middle of the "
     "subject, not looking down on it, on a plain light gray seamless background. "
+    "It stands level and upright the way it would on a table, with nothing under it: no base, plinth, stand or patch "
+    "of ground. "
     "Flat, even, diffuse lighting: matte surfaces with no reflections, glare, shiny highlights or cast shadows. "
     "One subject only: no other objects, no ground clutter, no text, no logos, no watermark, nothing cropped."
 )
