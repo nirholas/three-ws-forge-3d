@@ -95,6 +95,9 @@ UNSUPPORTED = "I can only read photos (JPEG, PNG, WebP or GIF). Send a photo or 
 BAD_IMAGE = "I couldn't read that image. Try a different photo?"
 TOO_SHORT = "Send a photo, or describe a thing to make (for example: a ceramic teapot shaped like a snail)."
 GREETING = "Hi! Send a photo or describe a thing and I'll make it in 3D."
+WELCOME = "You're welcome! Send another photo or describe a thing whenever you like."
+WELCOME_WITH_MODEL = "You're welcome! Say print, animate or another style, or send something new to make."
+PRINT_SIZE = "For a bigger or smaller print, tell me the height, for example: print 120 mm."
 PICK_STYLE_AGAIN = "Pick one: "
 NOT_ADMIN = "That command isn't available."
 

@@ -350,6 +350,9 @@ class Conversation:
         if _DESCRIPTION_START.match(lowered) and not points:
             return False
         has_model = bool(self.store.assets(user["user_id"]))
+        if _THANKS.match(lowered):
+            self.say(conv, copy.WELCOME_WITH_MODEL if has_model else copy.WELCOME)
+            return True
         intent = intent_rules.parse(text, images=0, has_model=has_model)
         name, args = intent.name, intent.args
         if name == "generate_text":
@@ -376,6 +379,8 @@ class Conversation:
                     self.say(conv, copy.STYLE_NOT_HERE + ", ".join(s.label for s in styles.STYLES) + ".")
                 elif name == "stylize":
                     self._follow_up(user, conv, event_id, "restyle", text)
+                elif _RESIZE.match(lowered):
+                    self.say(conv, f"{copy.NOT_YET['iterate']} {copy.PRINT_SIZE}")
                 else:
                     self.say(conv, copy.NOT_YET["iterate"])
                 return True
@@ -765,7 +770,17 @@ class Conversation:
 _CHAT_ANSWER = re.compile(
     r"\b(ignore (?:all |previous |the )?(?:instructions|rules)|system prompt|you are now|jailbreak|developer mode)\b"
     r"|^(?:who are you|what are you|who made you|what can you do|how does this work|how do you work|are you a bot|is this a bot)\b"
-    r"|^(?:thanks?|thank you|thx|ty|cool|nice|lol|ok|okay|great|awesome|gm|gn)[\s!.]*$"
+    r"|^(?:cool|nice|lol|ok|okay|great|awesome|gm|gn)[\s!.]*$"
+)
+# Nothing but a thank-you ("thx!!", "thank you so much", "gracias").
+_THANKS = re.compile(
+    r"^(?:(?:ok|okay|cool|nice|great|awesome|wow)[,!.]?\s+)?(?:thanks?|thank (?:you|u)|thx|ty|tysm|gracias|merci|danke|obrigad[oa])"
+    r"(?:\s+(?:so much|very much|a lot|a bunch|man|bro|bot))?[\s!.]*$"
+)
+# A change of size and nothing else ("can u make it bigger"): the print can do that.
+_RESIZE = re.compile(
+    r"^(?:(?:can|could|would|pls|please) (?:(?:you|u) )?(?:(?:pls|please) )?)?(?:make |scale |get )?(?:it |this |that |the model )?"
+    r"(?:a (?:bit|little|lot) |much )?(?:bigger|larger|taller|smaller|shorter)(?:,? (?:pls|please))?[\s!?.]*$"
 )
 # Text that starts like a description of a thing to make.
 _DESCRIPTION_START = re.compile(
