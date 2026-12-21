@@ -34,10 +34,11 @@ STYLES: tuple[Style, ...] = (
           ("toy", "vinyl", "figure", "figurine", "collectible"),
           "Simplified smooth rounded shapes, slightly oversized features, and a few flat solid colors with clean "
           "painted edges. Smooth satin plastic, with no fur, fabric or surface texture.", restyled=True),
-    Style("clay", "Clay", "a handmade modelling-clay figure",
+    Style("clay", "Clay", "a stop-motion claymation figure made of modelling clay",
           ("clay", "claymation", "plasticine", "sculpt"),
-          "Chunky, slightly lumpy hand-rolled shapes with deep finger dents and tool marks, in a few solid matte clay "
-          "colors. Everything is clay: no real fur, fabric or metal.", restyled=True),
+          "Built from simple chunky balls and rolls of clay pressed together, with visible thumbprints, dents and soft "
+          "uneven edges, in a few solid matte clay colors. Markings are flat patches of colored clay. No fur, hair "
+          "strokes, fabric, metal or fine lines.", restyled=True),
     Style("lowpoly", "Low-poly", "a low-poly game asset",
           ("low-poly", "lowpoly", "low poly", "polygon", "game", "game asset"),
           "Built from a small number of large flat triangular facets with hard edges, each facet one solid color from "
